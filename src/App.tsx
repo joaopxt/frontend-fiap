@@ -8,6 +8,7 @@ import { Login } from './pages/Login';
 import { Home } from './pages/Home';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { PostDetail } from './pages/PostDetail';
+import { PostForm } from './pages/PostForm';
 
 function App() {
   return (
@@ -20,6 +21,8 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/post/new" element={<PostForm />} />
+            <Route path="/admin/post/edit/:id" element={<PostForm />} />
             <Route path="/post/:id" element={<PostDetail />} />
           </Routes>
         </BrowserRouter>
