@@ -92,27 +92,32 @@ export const Home: React.FC = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
+  // Debounce the search term so we hit the backend's ?search= endpoint
+  // only after the user stops typing.
   useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const data = await PostService.getPosts();
-        setPosts(data);
-      } catch (error) {
-        console.error('Error fetching posts:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
+    const timeout = setTimeout(() => {
+      const fetchPosts = async () => {
+        setLoading(true);
+        setError(false);
+        try {
+          const data = await PostService.getPosts(searchTerm);
+          setPosts(data);
+        } catch (err) {
+          console.error('Error fetching posts:', err);
+          setError(true);
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchPosts();
+    }, searchTerm ? 350 : 0);
 
-    fetchPosts();
-  }, []);
+    return () => clearTimeout(timeout);
+  }, [searchTerm]);
 
-  const filteredPosts = posts.filter(post => 
-    post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    post.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    post.description.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredPosts = posts;
 
   return (
     <HomeContainer>
@@ -140,6 +145,10 @@ export const Home: React.FC = () => {
           <Loader2 size={48} className="animate-spin" style={{ animation: 'spin 1s linear infinite' }} />
           <LoadingText>Carregando postagens do futuro...</LoadingText>
         </LoadingState>
+      ) : error ? (
+        <NoResults>
+          Não foi possível carregar os posts. Verifique se o backend está em execução e tente novamente.
+        </NoResults>
       ) : filteredPosts.length > 0 ? (
         <Grid>
           {filteredPosts.map(post => (

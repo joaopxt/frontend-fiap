@@ -202,11 +202,11 @@ export const AdminDashboard = () => {
       const allPosts = await PostService.getPosts();
       setPosts(allPosts);
 
-      // Load all comments from localStorage to get the total comments count
-      const localComments = localStorage.getItem('comments');
-      if (localComments) {
-        setTotalCommentsCount(JSON.parse(localComments).length);
-      }
+      // The API exposes comments per post, so fetch them in parallel and sum.
+      const commentCounts = await Promise.all(
+        allPosts.map((p) => PostService.getComments(p.id).then((c) => c.length).catch(() => 0)),
+      );
+      setTotalCommentsCount(commentCounts.reduce((acc, n) => acc + n, 0));
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
       setToast({ message: 'Erro ao carregar dados do painel.', type: 'error' });
@@ -241,14 +241,8 @@ export const AdminDashboard = () => {
       await PostService.deletePost(deleteModal.postId);
       setPosts(prev => prev.filter(p => p.id !== deleteModal.postId));
       setToast({ message: 'Artigo excluído com sucesso!', type: 'success' });
-      
-      // Update comments count dynamically after delete
-      const localComments = localStorage.getItem('comments');
-      if (localComments) {
-        const comments = JSON.parse(localComments).filter((c: any) => c.postId !== deleteModal.postId);
-        localStorage.setItem('comments', JSON.stringify(comments));
-        setTotalCommentsCount(comments.length);
-      }
+      // Comments cascade-delete on the backend; refresh the aggregate count.
+      fetchDashboardData();
     } catch (error) {
       setToast({ message: 'Falha ao excluir o artigo.', type: 'error' });
     } finally {

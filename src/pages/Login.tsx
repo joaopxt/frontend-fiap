@@ -65,18 +65,11 @@ export const Login = () => {
     setError('');
     setLoading(true);
 
-    if (username === 'teste' && password === 'teste') {
-      login('dummy-jwt-token-for-testing');
-      navigate('/admin');
-      setLoading(false);
-      return;
-    }
-
     try {
       const response = await api.post('/auth/login', { username, password });
-      const { token } = response.data;
+      const { token, user } = response.data;
       if (token) {
-        login(token);
+        login(token, user);
         navigate('/admin');
       } else {
         setError('Token não retornado pela API.');

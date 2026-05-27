@@ -2,7 +2,7 @@ import React from 'react';
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
 import { Calendar, User, ArrowRight } from 'lucide-react';
-import type { Post } from '../services/mockData';
+import type { Post } from '../services/types';
 
 const CardContainer = styled.article`
   ${({ theme }) => theme.glass}
